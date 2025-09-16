@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MCS Attendance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, select, button { width: 100%; padding: 8px; margin-top: 5px; }
+    button { background: #004aad; color: white; border: none; cursor: pointer; }
+    button:hover { background: #003080; }
+    #status { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>MCS Attendance</h2>
+
+  <form id="attendanceForm">
+    <label>Name</label>
+    <input type="text" name="name" required>
+
+    <label>Date</label>
+    <input type="date" name="date" required>
+
+    <label>Status</label>
+    <select name="status" required>
+      <option value="">--Select--</option>
+      <option value="Present">Present</option>
+      <option value="Leave">Leave</option>
+      <option value="Half Day">Half Day</option>
+      <option value="ToD Feedback">ToD Feedback</option>
+    </select>
+
+    <button type="submit">Save</button>
+  </form>
+
+  <div id="status"></div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbw_ZCCZdo3RY0RjuHn-0oEOblA6mQo96D83t5fd-xjmx0NdTP5Zwb33HVHEQ_qchNeA/exec"; // 👈 Replace with your Apps Script /exec URL
+    const form = document.getElementById("attendanceForm");
+    const statusDiv = document.getElementById("status");
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      statusDiv.textContent = "Saving...";
+      
+      fetch(scriptURL, { method: "POST", body: new FormData(form) })
+        .then(res => {
+          if (res.ok) {
+            statusDiv.textContent = "✅ Saved successfully!";
+            form.reset();
+          } else {
+            statusDiv.textContent = "❌ Error saving. Try again.";
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          statusDiv.textContent = "⚠️ Network error.";
+        });
+    });
+  </script>
+</body>
+</html>
